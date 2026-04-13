@@ -1,0 +1,755 @@
+/* ─── Reset ──────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Google Sans", "Roboto", Arial, Helvetica, sans-serif;
+  background: #202124;
+  color: #e8eaed;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* ─── Hide Google Maps built-in controls we don't use ───────────────────────── */
+
+/* "Map camera controls" tilt/rotate button (new Maps JS API UI) */
+button[aria-label="Map camera controls"],
+.gm-tilt,
+.gm-svpc {
+  display: none !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   GOOGLE MAPS–STYLE LAYOUT
+   All .gm-* classes belong to the full-screen map page.
+═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Root: covers the entire viewport */
+.gm-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Map tile layer — sits behind every overlay */
+.gm-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* ── Search bar (floating, top-left) ─────────────────────────────────────────── */
+
+.gm-searchbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #303134;
+  border-radius: 24px;
+  padding: 4px 12px 4px 4px;
+  height: 48px;
+  width: 360px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.2s;
+}
+
+.gm-searchbar:focus-within {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 0 2px #4285f4;
+}
+
+/* Transparent icon button inside the search bar */
+.gm-icon-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  color: #9aa0a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.gm-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eaed;
+}
+
+/* Search input container */
+.gm-search-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.gm-search-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #e8eaed;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  padding: 0;
+}
+
+.gm-search-input::placeholder {
+  color: #9aa0a6;
+}
+
+/* Autocomplete dropdown */
+.gm-suggestions {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: -52px;
+  right: -12px;
+  background: #303134;
+  border-radius: 0 0 12px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 40;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.gm-suggestion-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.gm-suggestion-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gm-suggestion-main {
+  font-size: 14px;
+  color: #e8eaed;
+}
+
+.gm-suggestion-secondary {
+  font-size: 12px;
+  color: #9aa0a6;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Side panel (slides in from the left) ────────────────────────────────────── */
+
+.gm-sidebar {
+  position: absolute;
+  top: 72px;        /* below the search bar */
+  left: 0;
+  bottom: 0;
+  width: 380px;
+  background: #202124;
+  z-index: 20;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+}
+
+.gm-sidebar.open {
+  transform: translateX(0);
+}
+
+.gm-sidebar.collapsed {
+  width: 60px;
+}
+
+/* Hide text-only content when collapsed */
+.gm-sidebar.collapsed .gm-sb-appname,
+.gm-sidebar.collapsed .gm-sb-user-info,
+.gm-sidebar.collapsed .gm-menu-label,
+.gm-sidebar.collapsed .gm-menu-right,
+.gm-sidebar.collapsed .gm-sb-divider,
+.gm-sidebar.collapsed .gm-sb-section,
+.gm-sidebar.collapsed .gm-sb-nav-title {
+  display: none;
+}
+
+/* Re-center items when collapsed */
+.gm-sidebar.collapsed .gm-sb-head {
+  padding: 14px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.gm-sidebar.collapsed .gm-sb-userstrip {
+  justify-content: center;
+}
+
+.gm-sidebar.collapsed .gm-menu-item {
+  padding: 0;
+  justify-content: center;
+}
+
+.gm-sidebar.collapsed .gm-sb-nav {
+  padding: 8px 0;
+  justify-content: center;
+}
+
+/* Scrollbar */
+.gm-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.gm-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.gm-sidebar::-webkit-scrollbar-thumb {
+  background: #3c4043;
+  border-radius: 2px;
+}
+
+/* ── Collapse/expand toggle button ───────────────────────────────────────────── */
+
+.gm-sb-collapse {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #202124;
+  border: none;
+  border-top: 1px solid #3c4043;
+  color: #9aa0a6;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.gm-sb-collapse:hover {
+  background: #2a2b2f;
+  color: #e8eaed;
+}
+
+.gm-sidebar.collapsed .gm-sb-collapse {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+/* Panel header */
+.gm-sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 12px;
+}
+
+.gm-sb-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #e8eaed;
+  letter-spacing: 0.01em;
+}
+
+/* WS status pill */
+.gm-ws-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px 3px 8px;
+  border-radius: 12px;
+  color: #fff;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.gm-ws-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Key-value row */
+.gm-sb-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 20px 8px;
+}
+
+.gm-sb-key {
+  font-size: 12px;
+  color: #9aa0a6;
+  white-space: nowrap;
+}
+
+.gm-sb-val {
+  font-size: 12px;
+  color: #e8eaed;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+
+.mono {
+  font-family: "Roboto Mono", "Courier New", monospace;
+  font-size: 11px;
+}
+
+/* Horizontal divider */
+.gm-sb-divider {
+  height: 1px;
+  background: #3c4043;
+  margin: 4px 0;
+}
+
+/* Section block */
+.gm-sb-section {
+  padding: 14px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.gm-sb-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9aa0a6;
+  text-transform: uppercase;
+}
+
+/* ── Inputs ───────────────────────────────────────────────────────────────────── */
+
+.gm-input {
+  width: 100%;
+  background: #303134;
+  border: 1px solid #3c4043;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #e8eaed;
+  font-size: 14px;
+  outline: none;
+}
+
+.gm-input::placeholder {
+  color: #9aa0a6;
+}
+
+.gm-input:focus {
+  border-color: #4285f4;
+}
+
+.gm-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────────── */
+
+.gm-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: filter 0.15s;
+}
+
+.gm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gm-btn-primary {
+  background: #4285f4;
+  color: #fff;
+}
+
+.gm-btn-primary:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+.gm-btn-danger {
+  background: #ea4335;
+  color: #fff;
+}
+
+.gm-btn-danger:hover {
+  filter: brightness(1.1);
+}
+
+.gm-btn-ghost {
+  background: #303134;
+  color: #9aa0a6;
+  border: 1px solid #3c4043;
+}
+
+.gm-btn-ghost:hover {
+  background: #3c4043;
+  color: #e8eaed;
+}
+
+/* ── Toggle switch ────────────────────────────────────────────────────────────── */
+
+.gm-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  cursor: pointer;
+  user-select: none;
+  min-height: 40px;
+}
+
+.gm-toggle-label {
+  font-size: 14px;
+  color: #e8eaed;
+  line-height: 1.4;
+}
+
+.gm-toggle {
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: #5f6368;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.gm-toggle.on {
+  background: #4285f4;
+}
+
+.gm-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8eaed;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gm-toggle.on .gm-toggle-knob {
+  transform: translateX(20px);
+}
+
+/* ── Status text ─────────────────────────────────────────────────────────────── */
+
+.gm-status-text {
+  font-size: 13px;
+  color: #9aa0a6;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* ── Sidebar: app header ─────────────────────────────────────────────────────── */
+
+.gm-sb-head {
+  padding: 20px 20px 16px;
+}
+
+.gm-sb-appname {
+  font-size: 22px;
+  font-weight: 400;
+  color: #e8eaed;
+  margin-bottom: 16px;
+}
+
+.gm-sb-userstrip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gm-sb-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #4285f4;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gm-sb-user-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gm-sb-username {
+  font-size: 12px;
+  color: #9aa0a6;
+  font-family: "Roboto Mono", "Courier New", monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Sidebar: navigation back header ────────────────────────────────────────── */
+
+.gm-sb-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 6px 4px;
+}
+
+.gm-sb-nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #e8eaed;
+}
+
+/* ── Menu items ───────────────────────────────────────────────────────────────── */
+
+.gm-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 52px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.gm-menu-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.gm-menu-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: #9aa0a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gm-menu-label {
+  flex: 1;
+  font-size: 14px;
+  color: #e8eaed;
+}
+
+.gm-menu-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: #9aa0a6;
+}
+
+.gm-menu-badge {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34a853;
+  flex-shrink: 0;
+}
+
+/* ── Mini toggle (inline in menu items) ──────────────────────────────────────── */
+
+.gm-toggle-mini {
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: #5f6368;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.gm-toggle-mini.on {
+  background: #4285f4;
+}
+
+.gm-toggle-mini-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e8eaed;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gm-toggle-mini.on .gm-toggle-mini-knob {
+  transform: translateX(16px);
+}
+
+/* ── Trip card ────────────────────────────────────────────────────────────────── */
+
+.gm-trip-card {
+  background: #303134;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ── My Location FAB (bottom-right) ──────────────────────────────────────────── */
+
+.gm-fab {
+  position: absolute;
+  bottom: 120px;   /* above Google's default zoom controls */
+  right: 10px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #303134;
+  border: none;
+  color: #8ab4f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background 0.15s;
+}
+
+.gm-fab:hover {
+  background: #3c4043;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   TRIP PAGE (and other non-map pages)
+   Kept for /trip and any future pages that use the old grid layout.
+═══════════════════════════════════════════════════════════════════════════════ */
+
+.page-container {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.content-wrapper {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.page-description {
+  color: #cbd5e1;
+  margin-bottom: 20px;
+}
+
+.panel {
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.form-row {
+  display: grid;
+  gap: 10px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #020617;
+  color: #e2e8f0;
+  outline: none;
+}
+
+.button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-secondary {
+  background: #334155;
+}
+
+.trip-section {
+  margin-top: 24px;
+}
+
+.trip-list {
+  display: grid;
+  gap: 12px;
+}
+
+.trip-item {
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.trip-item-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.trip-item-meta {
+  font-size: 13px;
+  color: #94a3b8;
+}
