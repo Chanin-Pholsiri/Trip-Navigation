@@ -1,0 +1,75 @@
+# =========================
+# Dependencies
+# =========================
+node_modules/
+.pnpm-store/
+
+# =========================
+# Next.js / Frontend
+# =========================
+.next/
+out/
+build/
+
+# =========================
+# Environment Variables
+# =========================
+.env
+.env.local
+.env.*.local
+
+# =========================
+# Logs
+# =========================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# macOS / OS
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Editor
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# TypeScript
+# =========================
+*.tsbuildinfo
+
+# =========================
+# Go
+# =========================
+bin/
+*.out
+
+# ❗ สำคัญ: ไม่ ignore vendor ถ้าคุณใช้ Go modules
+# vendor/
+
+# =========================
+# Android
+# =========================
+apps/android-app/**/.gradle/
+apps/android-app/**/build/
+apps/android-app/**/local.properties
+
+# =========================
+# iOS
+# =========================
+apps/ios-app/**/DerivedData/
+apps/ios-app/**/*.xcworkspace/xcuserdata/
+apps/ios-app/**/*.xcodeproj/xcuserdata/
+apps/ios-app/**/*.xcuserstate
+
+# =========================
+# Coverage / Build
+# =========================
+coverage/
+dist/
+.tmp/
